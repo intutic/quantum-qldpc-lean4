@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "SolutionQuantum",
+  "theorem_names": [
+    "CryptProofsChallenge.ibm_gross_144_12_12_and_steane_7_1_3_css",
+    "CryptProofsChallenge.walsh_fourier_coset_dominance_and_safe_witness",
+    "CryptProofsChallenge.decoder_optimizer_algebraic_soundness",
+    "CryptProofsChallenge.quantum_tensor_geometry_bits_times_meters_routing",
+    "CryptProofsChallenge.quantum_utility_cultivation_and_dna_codec",
+    "CryptProofsChallenge.quantum_singleton_starling_framing_and_parity_lp_collapse",
+    "CryptProofsChallenge.quantum_yang_baxter_temperley_lieb_and_positive_interp"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

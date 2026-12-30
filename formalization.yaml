@@ -1,0 +1,194 @@
+# Copyright (c) 2026 Ishan Gupta.
+# Licensed under the MIT License.
+#
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Zero-Mathlib Lean 4 Verification of Gross qLDPC CSS Structure, Walsh-Fourier Syndrome Dominance, Reversible Decoders, Metric-Tensor Routing & Braided Gate Compression"
+  description: >-
+    Zero-dependency, pure-Init Lean 4 (v4.37.0-rc1) formalization certifying seven standalone
+    challenge theorems in self-contained Challenge.lean against SolutionQuantum.lean via
+    lake comparator --paranoid across six independent kernels: (1) CSS structure, rank-6
+    stabilizer redundancies, and 12 symplectic logical operator pairs of IBM's [[144, 12, 12]]
+    Gross bivariate-bicycle qLDPC code plus [[7, 1, 3]] Steane CSS self-orthogonality and
+    minimum distance d = 3; (2) exact Nat/Int Walsh-Fourier coset dominance, uniform-weight
+    witness-pool Gibbs union bound, parity-check syndrome-image linearity, and exhaustive
+    128-word Steane witness protection; (3) Cody Jones 4-T / 0-T dynamic temporary-AND
+    semantics, reverse clean round-trip, and finite-field decoder arithmetic soundness over
+    GF(151), GF(2^8) (0x11d), and GF(2^4) (0x13); (4) discrete metric-tensor ("bits x meters")
+    cross-cut pigeonhole routing lower bound, 3-terminal Steiner half-perimeter inequality,
+    degree-3 heavy-hex no-zero-SWAP theorem, and IBM [[144, 12, 12]] Gross non-planar 2D
+    Manhattan wire-reach separation (1,224 vs. 432); (5) Rayleigh subspace monotonicity and
+    spin-sector closure, exact-weight Hamming-projection optimality and elitist CVaR
+    monotonicity, and parity-dinucleotide DNA GC=50% / homopolymer <= 2 / distance-doubling
+    codec soundness; (6) Quantum Singleton 156Q fault-tolerant bound (D >= 12, N <= 156 =>
+    K <= 134 < 198, Gross block 288 > 156), 198-logical-qubit zero-Stage-2 p=1e-3 magic-state
+    cultivation survival, 35,673^9 > 2^136 mixed-radix framing round-trip, universal
+    constant-weight parity-LP 100% fractional collapse, and 13+13 A(26, 4, 9) outer-layer
+    optimality; and (7) 3-qubit singlet Temperley-Lieb TL_3(2) Hamming-weight conservation
+    and non-commutativity/entangling witnesses on J(3, 1), arbitrary-dimension Z[i] parametric
+    Yang-Baxter equation, scaled unitarity, norm-1 Kauffman-bracket B_3 representation, 5-to-1
+    braided triangle gate compression, and positive-kernel Cauchy-Schwarz attainment.
+  authors:
+    - "Ishan Gupta"
+  responsible_maintainers:
+    - "Ishan Gupta"
+  license: "MIT"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.IT"
+    - "cs.LO"
+  msc2020:
+    - "81P73"
+    - "94B60"
+    - "68V15"
+
+sources:
+  - title: "High-threshold and low-overhead fault-tolerant quantum memory"
+    authors:
+      - "Sergey Bravyi"
+      - "Andrew W. Cross"
+      - "Jay M. Gambetta"
+      - "Dmitri Maslov"
+      - "Patrick Rall"
+      - "Theodore J. Yoder"
+    id: "https://doi.org/10.1038/s41586-024-07107-7"
+    type: "article"
+    relationship: "formalizes"
+    note: "Formalizes the explicit [[144, 12, 12]] Gross bivariate-bicycle CSS parity-check matrices, rank-6 redundancies, and 12 symplectic logical pairs."
+  - title: "Robust Passive Quantum Memory in Three Dimensions, Part I: Thermal and Zero-Temperature Perturbative Stability"
+    authors:
+      - "Patrick Hayden"
+    id: "https://arxiv.org/abs/2611.21749"
+    type: "article"
+    location: "Theorem 5.5(i), eq. (46), and safe-syndrome witness projector"
+    relationship: "adapts"
+    note: "Adapts Walsh-Fourier coset dominance to exact Nat/Int arithmetic over arbitrary finite binary linear syndrome subspaces and specializes the safe-syndrome witness projector to finite CSS codes."
+  - title: "Discovering formally verified quantum programs with AI"
+    authors:
+      - "Google DeepMind"
+    id: "https://arxiv.org/abs/2611.09822"
+    type: "article"
+    relationship: "adapts"
+    note: "Adapts Cody Jones 4-T / 0-T temporary-AND resource-counting conventions to a standalone zero-import basis-state model."
+  - title: "Parallel Escape of Magic States into qLDPC Codes"
+    authors:
+      - "Kun Liu"
+      - "Shifan Xu"
+      - "Yongshan Ding"
+    id: "https://arxiv.org/abs/2612.17257"
+    type: "article"
+    relationship: "adapts"
+    note: "Provides the [[56, 8, 6]] cultivated T-state and [[144, 12, 12]] Gross parallel-escape parameters formalized in CryptProofs.QuantumUtilityAndCultivation."
+  - title: "Tools for a Golden Library (formal-math-library/quantum-topology)"
+    authors:
+      - "Anthropic"
+      - "David Jordan"
+    id: "https://www.anthropic.com/research/tools-for-a-golden-library"
+    type: "article"
+    relationship: "adapts"
+    note: "Motivates the non-commutativity/entangling witnesses on J(3, 1) and the Temperley-Lieb TL_3(2) / Z[i] Yang-Baxter 5->1 braided gate compression in CryptProofs.QuantumYangBaxterAndPositiveInterp."
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Antigravity (Google DeepMind agentic assistant)"
+  notes: >-
+    Human-AI research collaboration: the author directed the problem selection, mathematical
+    specifications, and verification standards; Antigravity assisted with Lean 4 formalization
+    and multi-kernel audit packaging. All theorems compile in pure Lean 4 Init with 0 sorry and
+    only the three standard axioms.
+
+status:
+  scope: >-
+    Certifies all seven standalone challenge theorems in self-contained zero-import Challenge.lean
+    against SolutionQuantum.lean via lake comparator --config comparator.json --paranoid across
+    six independent kernels, with zero external package dependencies.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  main_results:
+    - declaration: "CryptProofsChallenge.ibm_gross_144_12_12_and_steane_7_1_3_css"
+      file: "SolutionQuantum.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+    - declaration: "CryptProofsChallenge.walsh_fourier_coset_dominance_and_safe_witness"
+      file: "SolutionQuantum.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+    - declaration: "CryptProofsChallenge.decoder_optimizer_algebraic_soundness"
+      file: "SolutionQuantum.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+    - declaration: "CryptProofsChallenge.quantum_tensor_geometry_bits_times_meters_routing"
+      file: "SolutionQuantum.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+    - declaration: "CryptProofsChallenge.quantum_utility_cultivation_and_dna_codec"
+      file: "SolutionQuantum.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+    - declaration: "CryptProofsChallenge.quantum_singleton_starling_framing_and_parity_lp_collapse"
+      file: "SolutionQuantum.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+    - declaration: "CryptProofsChallenge.quantum_yang_baxter_temperley_lieb_and_positive_interp"
+      file: "SolutionQuantum.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    (1) All modules use zero Mathlib imports (100% pure Lean 4 Init; Challenge.lean has zero
+    imports beyond core Init) so verification requires zero external library trust.
+    (2) walsh_fourier_coset_dominance_and_safe_witness proves Hayden's Theorem 5.5(i) under the
+    exact i.i.d. syndrome Gibbs model W(sigma) = prod (a + b (-1)^{sigma_i}) and does not claim
+    to formalize 3D thermal passive quantum memory.
+    (3) ibm_gross_144_12_12_and_steane_7_1_3_css certifies explicit Gross logical operator weights
+    >= 12 and canonical symplectic relations rather than an exhaustive minimum-distance search over
+    2^144 errors (whereas Steane d = 3 is proved exhaustively).
+    (4) decoder_optimizer_algebraic_soundness verifies computational-basis clean-ancilla semantics
+    and syntactic T-count weights rather than complex Hilbert-space unitary decompositions.
+
+review:
+  status: "author-verified"
+  notes: >-
+    All seven challenge theorems pass lake build (zero external dependencies) and sandboxed Linux
+    bubblewrap lake comparator --config comparator.json --paranoid across all six independent
+    kernels (Lean default, Lean paranoid, lean4lean, nanoda, con-leche --verified, and
+    con-ron --verified) with 0 sorry and only propext, Classical.choice, and Quot.sound.

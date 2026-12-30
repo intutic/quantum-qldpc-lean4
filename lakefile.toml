@@ -1,0 +1,21 @@
+name = "quantum_qldpc_lean4"
+version = "0.1.0"
+defaultTargets = ["Challenge", "SolutionQuantum"]
+
+[[lean_lib]]
+name = "CryptProofs"
+roots = [
+  "CryptProofs.QuantumSafeSyndromeAndCost",
+  "CryptProofs.QuantumTensorGeometryRouting",
+  "CryptProofs.QuantumUtilityAndCultivation",
+  "CryptProofs.QuantumYangBaxterAndPositiveInterp"
+]
+
+[[lean_lib]]
+name = "ChallengeDefs"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "SolutionQuantum"
