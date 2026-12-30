@@ -785,4 +785,190 @@ theorem quantum_yang_baxter_temperley_lieb_and_positive_interp :
       wInner S w g g * wInner S w g g = wInner S w g g * wInner S w g g) := by
   sorry
 
+/-! ## 11. Pass 21: Entangled Stabilizer-Tableau Toffoli Elimination & Seven-Pillar Escape -/
+
+inductive TabOp where
+  | x (w : Nat)
+  | cx (c t : Nat)
+  | ccx (a b t : Nat)
+  | andCompute (a b t : Nat)
+  | andUncompute (a b t : Nat)
+  | hadamardBarrier (w : Nat)
+  deriving DecidableEq, Repr
+
+def opDynT : TabOp → Nat
+  | .x _ => 0
+  | .cx _ _ => 0
+  | .ccx _ _ _ => 4
+  | .andCompute _ _ _ => 4
+  | .andUncompute _ _ _ => 0
+  | .hadamardBarrier _ => 0
+
+def dynTCount : List TabOp → Nat
+  | [] => 0
+  | op :: rest => opDynT op + dynTCount rest
+
+def updWire (st : Nat → Bool) (w : Nat) (v : Bool) : Nat → Bool :=
+  fun u => if u = w then v else st u
+
+def evalOp (op : TabOp) (st : Nat → Bool) : Nat → Bool :=
+  match op with
+  | .x w => updWire st w (!st w)
+  | .cx c t => if c = t then st else updWire st t (xor (st t) (st c))
+  | .ccx a b t =>
+    if a = t || b = t then st else updWire st t (xor (st t) (st a && st b))
+  | .andCompute a b t =>
+    if a = t || b = t then st else updWire st t (xor (st t) (st a && st b))
+  | .andUncompute a b t =>
+    if a = t || b = t then st else updWire st t (xor (st t) (st a && st b))
+  | .hadamardBarrier _ => st
+
+def evalProg : List TabOp → (Nat → Bool) → (Nat → Bool)
+  | [], st => st
+  | op :: rest, st => evalProg rest (evalOp op st)
+
+def applyCtrlXSlice {α : Type} (ctrl : Bool) (slice : α × α) : α × α :=
+  if ctrl then (slice.2, slice.1) else slice
+
+structure StabEnv where
+  val? : Nat → Option Bool
+  corrPairs : List (Nat × Nat)
+  oppPairs : List (Nat × Nat)
+  mutexPairs : List (Nat × Nat)
+
+def emptyStabEnv : StabEnv where
+  val? := fun _ => none
+  corrPairs := []
+  oppPairs := []
+  mutexPairs := []
+
+def EnvSound (env : StabEnv) (st : Nat → Bool) : Prop :=
+  (∀ w b, env.val? w = some b → st w = b) ∧
+  (∀ p ∈ env.corrPairs, p.1 ≠ p.2 ∧ st p.1 = st p.2) ∧
+  (∀ p ∈ env.oppPairs, p.1 ≠ p.2 ∧ st p.1 = !st p.2) ∧
+  (∀ p ∈ env.mutexPairs, (st p.1 && st p.2) = false)
+
+def hasPair (ps : List (Nat × Nat)) (a b : Nat) : Bool :=
+  ps.any fun p => (p.1 == a && p.2 == b) || (p.1 == b && p.2 == a)
+
+def killWire (env : StabEnv) (w : Nat) : StabEnv where
+  val? := fun u => if u = w then none else env.val? u
+  corrPairs := env.corrPairs.filter fun p => decide (p.1 ≠ w ∧ p.2 ≠ w)
+  oppPairs := env.oppPairs.filter fun p => decide (p.1 ≠ w ∧ p.2 ≠ w)
+  mutexPairs := env.mutexPairs.filter fun p => decide (p.1 ≠ w ∧ p.2 ≠ w)
+
+def stepX (env : StabEnv) (w : Nat) : StabEnv :=
+  let touches (p : Nat × Nat) : Bool := decide (p.1 = w ∨ p.2 = w)
+  let untouchedCorr := env.corrPairs.filter fun p => !touches p
+  let touchedCorr := env.corrPairs.filter touches
+  let untouchedOpp := env.oppPairs.filter fun p => !touches p
+  let touchedOpp := env.oppPairs.filter touches
+  { val? := fun u => if u = w then (env.val? w).map (!·) else env.val? u
+    corrPairs := untouchedCorr ++ touchedOpp
+    oppPairs := untouchedOpp ++ touchedCorr
+    mutexPairs := env.mutexPairs.filter fun p => decide (p.1 ≠ w ∧ p.2 ≠ w) }
+
+def stepCX (env : StabEnv) (c t : Nat) : StabEnv :=
+  if c = t then env
+  else
+    match env.val? c with
+    | some false => env
+    | some true => stepX env t
+    | none =>
+      let base := killWire env t
+      match env.val? t with
+      | some false =>
+        let extraCorr := base.corrPairs.filterMap fun p =>
+          if p.1 = c then some (p.2, t) else if p.2 = c then some (p.1, t) else none
+        let extraOpp := base.oppPairs.filterMap fun p =>
+          if p.1 = c then some (p.2, t) else if p.2 = c then some (p.1, t) else none
+        { base with
+          corrPairs := (c, t) :: (extraCorr ++ base.corrPairs)
+          oppPairs := extraOpp ++ base.oppPairs }
+      | _ => base
+
+def elimThreeQubitGate (env : StabEnv) (isUncompute : Bool) (origOp : TabOp)
+    (a b t : Nat) : List TabOp × StabEnv :=
+  if a = t || b = t then ([], env)
+  else if env.val? a == some false || env.val? b == some false ||
+          hasPair env.oppPairs a b || hasPair env.mutexPairs a b then
+    ([], env)
+  else if env.val? a == some true then
+    ([.cx b t], stepCX env b t)
+  else if env.val? b == some true || a == b || hasPair env.corrPairs a b then
+    ([.cx a t], stepCX env a t)
+  else
+    let _ := isUncompute
+    ([origOp], killWire env t)
+
+def tableauElimStep (env : StabEnv) (op : TabOp) : List TabOp × StabEnv :=
+  match op with
+  | .x w => ([.x w], stepX env w)
+  | .cx c t =>
+    if c = t then ([], env)
+    else if env.val? c == some false then ([], env)
+    else ([.cx c t], stepCX env c t)
+  | .ccx a b t => elimThreeQubitGate env false (.ccx a b t) a b t
+  | .andCompute a b t => elimThreeQubitGate env false (.andCompute a b t) a b t
+  | .andUncompute a b t => elimThreeQubitGate env true (.andUncompute a b t) a b t
+  | .hadamardBarrier w => ([.hadamardBarrier w], killWire env w)
+
+def tableauElim (env : StabEnv) : List TabOp → List TabOp
+  | [] => []
+  | op :: rest =>
+    (tableauElimStep env op).1 ++ tableauElim (tableauElimStep env op).2 rest
+
+def bellDickeCascadeEnv : StabEnv where
+  val? := fun w => if w = 2 || w = 3 then some false else none
+  corrPairs := [(0, 1)]
+  oppPairs := []
+  mutexPairs := []
+
+def bellDickeCascadeProg : List TabOp :=
+  [.ccx 0 1 2, .ccx 1 2 3, .x 1, .ccx 0 1 3]
+
+def binom : Nat → Nat → Nat
+  | _, 0 => 1
+  | 0, _ + 1 => 0
+  | n + 1, k + 1 => binom n k + binom n (k + 1)
+
+def hamming8Wt (y : Fin 8 → Bool) : Nat :=
+  (List.finRange 8).foldl (fun acc i => acc + if y i then 1 else 0) 0
+
+def hamming8Syn0 (y : Fin 8 → Bool) : Bool :=
+  xor (xor (xor (y ⟨0, of_decide_eq_true rfl⟩) (y ⟨1, of_decide_eq_true rfl⟩))
+    (y ⟨2, of_decide_eq_true rfl⟩)) (y ⟨4, of_decide_eq_true rfl⟩)
+
+def hthResidualProg : Nat → List TabOp
+  | 0 => []
+  | k + 1 =>
+    [.hadamardBarrier (k + 2), .ccx k (k + 1) (k + 2),
+     .hadamardBarrier (k + 2), .ccx k (k + 1) (k + 2)] ++ hthResidualProg k
+
+/-- 11. Pass 21: Entangled `±Z_a Z_b` / `+X_t` stabilizer-tableau Toffoli/AND elimination
+    (`tableauElim` exact computational-basis equivalence, dynamic `T`-count monotonicity, `+X_t`
+    statevector invariance, and `12 T → 0 T` Bell/Dicke cascade collapse) plus finite-size escape
+    witnesses from all seven formalized `UniformP` classical-simulation pillars (`Excitation`
+    half-filling `binom(2k, k) > 2k² + k + 1`, `SymSubspace` inhomogeneous `[8,4,4]` syndrome,
+    `Matchgate` degree-3 heavy-hex 1D wire-distance `≥ 2`, and `HTHBarrier` non-collapse). -/
+theorem quantum_tableau_toffoli_elim_and_seven_pillar_escape :
+    (∀ (env : StabEnv) (prog : List TabOp),
+      (∀ st : Nat → Bool, EnvSound env st →
+        evalProg (tableauElim env prog) st = evalProg prog st) ∧
+      dynTCount (tableauElim env prog) ≤ dynTCount prog) ∧
+    (∀ {α : Type} (a b : Bool) (slice : α × α),
+      slice.1 = slice.2 → applyCtrlXSlice (a && b) slice = slice) ∧
+    (dynTCount bellDickeCascadeProg = 12 ∧
+      dynTCount (tableauElim bellDickeCascadeEnv bellDickeCascadeProg) = 0) ∧
+    (binom 10 5 = 252 ∧ binom 24 12 = 2704156 ∧
+      ∀ k : Nat, 5 ≤ k → 1 + 2 * k + k * (2 * k - 1) < binom (2 * k) k) ∧
+    (∃ y₁ y₂ : Fin 8 → Bool,
+      hamming8Wt y₁ = 1 ∧ hamming8Wt y₂ = 1 ∧ hamming8Syn0 y₁ ≠ hamming8Syn0 y₂) ∧
+    (∀ π : Fin 4 → Nat, (∀ u v : Fin 4, π u = π v → u = v) →
+      ∃ i : Fin 3, 2 ≤ natAbsDiff (π ⟨0, Nat.zero_lt_succ 3⟩) (π i.succ)) ∧
+    (∀ k : Nat,
+      tableauElim emptyStabEnv (hthResidualProg k) = hthResidualProg k ∧
+      dynTCount (tableauElim emptyStabEnv (hthResidualProg k)) = 8 * k) := by
+  sorry
+
 end CryptProofsChallenge

@@ -7,7 +7,7 @@ version: "v0.4"
 project:
   name: "Zero-Mathlib Lean 4 Verification of Gross qLDPC CSS Structure, Walsh-Fourier Syndrome Dominance, Reversible Decoders, Metric-Tensor Routing & Braided Gate Compression"
   description: >-
-    Zero-dependency, pure-Init Lean 4 (v4.37.0-rc1) formalization certifying seven standalone
+    Zero-dependency, pure-Init Lean 4 (v4.37.0-rc1) formalization certifying eight standalone
     challenge theorems in self-contained Challenge.lean against SolutionQuantum.lean via
     lake comparator --paranoid across six independent kernels: (1) CSS structure, rank-6
     stabilizer redundancies, and 12 symplectic logical operator pairs of IBM's [[144, 12, 12]]
@@ -26,10 +26,15 @@ project:
     K <= 134 < 198, Gross block 288 > 156), 198-logical-qubit zero-Stage-2 p=1e-3 magic-state
     cultivation survival, 35,673^9 > 2^136 mixed-radix framing round-trip, universal
     constant-weight parity-LP 100% fractional collapse, and 13+13 A(26, 4, 9) outer-layer
-    optimality; and (7) 3-qubit singlet Temperley-Lieb TL_3(2) Hamming-weight conservation
+    optimality; (7) 3-qubit singlet Temperley-Lieb TL_3(2) Hamming-weight conservation
     and non-commutativity/entangling witnesses on J(3, 1), arbitrary-dimension Z[i] parametric
     Yang-Baxter equation, scaled unitarity, norm-1 Kauffman-bracket B_3 representation, 5-to-1
-    braided triangle gate compression, and positive-kernel Cauchy-Schwarz attainment.
+    braided triangle gate compression, and positive-kernel Cauchy-Schwarz attainment; and (8)
+    entangled +-Z_a Z_b / +X_t stabilizer-tableau Toffoli and temporary-AND elimination
+    (tableauElim exact semantics, dynamic T-count monotonicity, and 12 T -> 0 T Bell/Dicke
+    cascade collapse) plus finite-size seven-pillar UniformP classical-simulation escape
+    witnesses (half-filling Excitation, inhomogeneous SymSubspace, degree-3 heavy-hex Matchgate
+    1D wire distance >= 2, and HTHBarrier non-collapse).
   authors:
     - "Ishan Gupta"
   responsible_maintainers:
@@ -92,6 +97,14 @@ sources:
     relationship: "adapts"
     note: "Motivates the non-commutativity/entangling witnesses on J(3, 1) and the Temperley-Lieb TL_3(2) / Z[i] Yang-Baxter 5->1 braided gate compression in CryptProofs.QuantumYangBaxterAndPositiveInterp."
 
+  - title: "A Mechanized Seven-Pillar Classical-Simulation Frontier for Uniform P vs. BQP in Lean 4 (p-equals-bqp v2.3.0)"
+    authors:
+      - "Heywood Geblomi"
+    id: "https://doi.org/10.5281/zenodo.25728510"
+    type: "software"
+    relationship: "adapts"
+    note: "Motivates the entangled +-Z_a Z_b stabilizer-tableau Toffoli/AND eliminator and finite-size seven-pillar UniformP escape witnesses in CryptProofs.QuantumTableauElimAndSevenPillar."
+
 automation:
   methods:
     - method: "agent"
@@ -105,7 +118,7 @@ automation:
 
 status:
   scope: >-
-    Certifies all seven standalone challenge theorems in self-contained zero-import Challenge.lean
+    Certifies all eight standalone challenge theorems in self-contained zero-import Challenge.lean
     against SolutionQuantum.lean via lake comparator --config comparator.json --paranoid across
     six independent kernels, with zero external package dependencies.
   sorry_count: 0
@@ -171,6 +184,14 @@ status:
         - "Quot.sound"
         - "Classical.choice"
       comparator_config: "comparator.json"
+    - declaration: "CryptProofsChallenge.quantum_tableau_toffoli_elim_and_seven_pillar_escape"
+      file: "SolutionQuantum.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
 
 fidelity:
   divergences: >-
@@ -188,7 +209,7 @@ fidelity:
 review:
   status: "author-verified"
   notes: >-
-    All seven challenge theorems pass lake build (zero external dependencies) and sandboxed Linux
+    All eight challenge theorems pass lake build (zero external dependencies) and sandboxed Linux
     bubblewrap lake comparator --config comparator.json --paranoid across all six independent
     kernels (Lean default, Lean paranoid, lean4lean, nanoda, con-leche --verified, and
     con-ron --verified) with 0 sorry and only propext, Classical.choice, and Quot.sound.

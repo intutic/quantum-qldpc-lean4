@@ -11,7 +11,7 @@ Zero-Mathlib, pure-`Init` Lean 4 (`v4.37.0-rc1`) formal verification of bivariat
 
 ## Verified Theorems (`Challenge.lean` -> `SolutionQuantum.lean`)
 
-All seven theorems in self-contained zero-import [Challenge.lean](Challenge.lean) are proved in [SolutionQuantum.lean](SolutionQuantum.lean) (`0 sorry`, `{propext, Quot.sound, Classical.choice}` only) and verified via `lake comparator --config comparator.json --paranoid`:
+All eight theorems in self-contained zero-import [Challenge.lean](Challenge.lean) are proved in [SolutionQuantum.lean](SolutionQuantum.lean) (`0 sorry`, `{propext, Quot.sound, Classical.choice}` only) and verified via `lake comparator --config comparator.json --paranoid`:
 
 | Theorem (`CryptProofsChallenge.*`) | Summary |
 |---|---|
@@ -22,6 +22,7 @@ All seven theorems in self-contained zero-import [Challenge.lean](Challenge.lean
 | `quantum_utility_cultivation_and_dna_codec` | Rayleigh subspace monotonicity and spin-sector closure, exact-weight Hamming-projection optimality and elitist CVaR monotonicity, and parity-dinucleotide DNA codec (`GC = 50%`, max homopolymer `<= 2`, distance doubling $d_{\mathrm{nt}} = 2 d_{\mathrm{H}}$). |
 | `quantum_singleton_starling_framing_and_parity_lp_collapse` | Quantum Singleton `156Q` fault-tolerant bound, `198`-logical-qubit zero-Stage-2 `p = 10⁻³` magic-state cultivation survival, `35,673^9 > 2^136` mixed-radix framing round-trip, universal constant-weight parity-LP `100%` fractional collapse, and `13+13` `A(26, 4, 9)` outer-layer optimality. |
 | `quantum_yang_baxter_temperley_lieb_and_positive_interp` | `3`-qubit singlet Temperley–Lieb $TL_3(2)$ Hamming-weight conservation and non-commutativity/entangling witnesses on $J(3, 1)$, arbitrary-dimension $\mathbb{Z}[i]$ parametric Yang–Baxter equation, scaled unitarity, Kauffman-bracket $B_3$ representation, `5 -> 1` braided triangle gate compression, and positive-kernel Cauchy–Schwarz attainment. |
+| `quantum_tableau_toffoli_elim_and_seven_pillar_escape` | Entangled `±Z_a Z_b` / `+X_t` stabilizer-tableau Toffoli & temporary-AND elimination (`tableauElim` exact semantics, dynamic `T`-count monotonicity, `+X_t` statevector invariance, and `12 T -> 0 T` Bell/Dicke cascade collapse) plus finite-size 7-pillar `UniformP` classical-simulation escape witnesses (`Excitation`, `SymSubspace`, degree-3 heavy-hex `Matchgate` 1D wire distance `>= 2`, and `HTHBarrier` non-collapse). |
 
 ---
 

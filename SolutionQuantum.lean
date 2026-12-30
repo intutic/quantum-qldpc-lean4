@@ -10,6 +10,7 @@ public import CryptProofs.QuantumSafeSyndromeAndCost
 public import CryptProofs.QuantumTensorGeometryRouting
 public import CryptProofs.QuantumUtilityAndCultivation
 public import CryptProofs.QuantumYangBaxterAndPositiveInterp
+public import CryptProofs.QuantumTableauElimAndSevenPillar
 
 
 @[expose] public section
@@ -1176,5 +1177,223 @@ theorem quantum_yang_baxter_temperley_lieb_and_positive_interp :
     refine ⟨?_, rfl⟩
     rw [wInner_yb_eq, wInner_yb_eq, wInner_yb_eq]
     exact (hpos S w f g hw).1
+
+/-! ## 11. Pass 21: Bridge to `CryptProofs.QuantumTableauElimAndSevenPillar` -/
+
+private abbrev QTE_Op := CryptProofs.QuantumTableauElimAndSevenPillar.TabOp
+private abbrev QTE_Env := CryptProofs.QuantumTableauElimAndSevenPillar.StabEnv
+
+private def toQteOp : TabOp → QTE_Op
+  | .x w => .x w
+  | .cx c t => .cx c t
+  | .ccx a b t => .ccx a b t
+  | .andCompute a b t => .andCompute a b t
+  | .andUncompute a b t => .andUncompute a b t
+  | .hadamardBarrier w => .hadamardBarrier w
+
+private def ofQteOp : QTE_Op → TabOp
+  | .x w => .x w
+  | .cx c t => .cx c t
+  | .ccx a b t => .ccx a b t
+  | .andCompute a b t => .andCompute a b t
+  | .andUncompute a b t => .andUncompute a b t
+  | .hadamardBarrier w => .hadamardBarrier w
+
+private def toQteEnv (e : StabEnv) : QTE_Env :=
+  ⟨e.val?, e.corrPairs, e.oppPairs, e.mutexPairs⟩
+
+private theorem ofQteOp_toQteOp (op : TabOp) : ofQteOp (toQteOp op) = op := by
+  cases op <;> rfl
+
+private theorem opDynT_toQte (op : TabOp) :
+    CryptProofs.QuantumTableauElimAndSevenPillar.opDynT (toQteOp op) = opDynT op := by
+  cases op <;> rfl
+
+private theorem dynTCount_toQte (p : List TabOp) :
+    CryptProofs.QuantumTableauElimAndSevenPillar.dynTCount (p.map toQteOp) = dynTCount p := by
+  induction p with
+  | nil => rfl
+  | cons op rest ih =>
+    simp [CryptProofs.QuantumTableauElimAndSevenPillar.dynTCount, dynTCount, opDynT_toQte, ih]
+
+private theorem dynTCount_ofQte (p : List QTE_Op) :
+    dynTCount (p.map ofQteOp) = CryptProofs.QuantumTableauElimAndSevenPillar.dynTCount p := by
+  induction p with
+  | nil => rfl
+  | cons op rest ih =>
+    cases op <;> simp [CryptProofs.QuantumTableauElimAndSevenPillar.dynTCount, dynTCount,
+      ofQteOp, opDynT, CryptProofs.QuantumTableauElimAndSevenPillar.opDynT, ih]
+
+private theorem evalOp_toQte (op : TabOp) (st : Nat → Bool) :
+    CryptProofs.QuantumTableauElimAndSevenPillar.evalOp (toQteOp op) st = evalOp op st := by
+  cases op <;> rfl
+
+private theorem evalOp_ofQte (op : QTE_Op) (st : Nat → Bool) :
+    evalOp (ofQteOp op) st = CryptProofs.QuantumTableauElimAndSevenPillar.evalOp op st := by
+  cases op <;> rfl
+
+private theorem evalProg_toQte (p : List TabOp) (st : Nat → Bool) :
+    CryptProofs.QuantumTableauElimAndSevenPillar.evalProg (p.map toQteOp) st = evalProg p st := by
+  induction p generalizing st with
+  | nil => rfl
+  | cons op rest ih =>
+    simp [CryptProofs.QuantumTableauElimAndSevenPillar.evalProg, evalProg, evalOp_toQte, ih]
+
+private theorem evalProg_ofQte (p : List QTE_Op) (st : Nat → Bool) :
+    evalProg (p.map ofQteOp) st = CryptProofs.QuantumTableauElimAndSevenPillar.evalProg p st := by
+  induction p generalizing st with
+  | nil => rfl
+  | cons op rest ih =>
+    simp [CryptProofs.QuantumTableauElimAndSevenPillar.evalProg, evalProg, evalOp_ofQte, ih]
+
+private theorem stepCX_toQte (e : StabEnv) (c t : Nat) :
+    CryptProofs.QuantumTableauElimAndSevenPillar.stepCX (toQteEnv e) c t =
+      toQteEnv (stepCX e c t) := by
+  cases e with
+  | mk vf cp op mp =>
+    unfold CryptProofs.QuantumTableauElimAndSevenPillar.stepCX stepCX toQteEnv
+    dsimp
+    by_cases hct : c = t
+    · simp [hct]
+    · simp only [hct, ↓reduceIte]
+      cases vf c with
+      | some b => cases b <;> rfl
+      | none =>
+        dsimp
+        cases vf t with
+        | none => rfl
+        | some bt => cases bt <;> rfl
+
+private theorem elimThreeQubitGate_toQte (e : StabEnv) (u : Bool) (orig : TabOp) (a b t : Nat) :
+    ((CryptProofs.QuantumTableauElimAndSevenPillar.elimThreeQubitGate
+        (toQteEnv e) u (toQteOp orig) a b t).1.map ofQteOp,
+     (CryptProofs.QuantumTableauElimAndSevenPillar.elimThreeQubitGate
+        (toQteEnv e) u (toQteOp orig) a b t).2) =
+    ((elimThreeQubitGate e u orig a b t).1,
+     toQteEnv (elimThreeQubitGate e u orig a b t).2) := by
+  unfold CryptProofs.QuantumTableauElimAndSevenPillar.elimThreeQubitGate elimThreeQubitGate
+  have hp : CryptProofs.QuantumTableauElimAndSevenPillar.hasPair = hasPair := rfl
+  have hv : (toQteEnv e).val? = e.val? := rfl
+  have hc : (toQteEnv e).corrPairs = e.corrPairs := rfl
+  have ho : (toQteEnv e).oppPairs = e.oppPairs := rfl
+  have hm : (toQteEnv e).mutexPairs = e.mutexPairs := rfl
+  have hk : CryptProofs.QuantumTableauElimAndSevenPillar.killWire (toQteEnv e) t =
+      toQteEnv (killWire e t) := rfl
+  rw [hp, hv, hc, ho, hm]
+  by_cases h1 : (a = t || b = t) = true
+  · simp [h1]
+  · simp only [h1]
+    by_cases h2 : (e.val? a == some false || e.val? b == some false ||
+        hasPair e.oppPairs a b || hasPair e.mutexPairs a b) = true
+    · simp [h2]
+    · simp only [h2]
+      by_cases h3 : (e.val? a == some true) = true
+      · simp [h3, ofQteOp, stepCX_toQte]
+      · simp only [h3]
+        by_cases h4 : (e.val? b == some true || a == b || hasPair e.corrPairs a b) = true
+        · simp [h4, ofQteOp, stepCX_toQte]
+        · simp [h4, ofQteOp_toQteOp, hk]
+
+private theorem tableauElimStep_toQte (e : StabEnv) (op : TabOp) :
+    ((CryptProofs.QuantumTableauElimAndSevenPillar.tableauElimStep (toQteEnv e) (toQteOp op)).1.map ofQteOp,
+     (CryptProofs.QuantumTableauElimAndSevenPillar.tableauElimStep (toQteEnv e) (toQteOp op)).2) =
+    ((tableauElimStep e op).1, toQteEnv (tableauElimStep e op).2) := by
+  cases op with
+  | x w => rfl
+  | cx c t =>
+    unfold CryptProofs.QuantumTableauElimAndSevenPillar.tableauElimStep tableauElimStep toQteOp
+    have hv : (toQteEnv e).val? = e.val? := rfl
+    rw [hv]
+    by_cases hct : c = t
+    · simp [hct]
+    · simp only [hct]
+      by_cases hc0 : (e.val? c == some false) = true
+      · simp [hc0]
+      · simp [hc0, ofQteOp, stepCX_toQte]
+  | ccx a b t => exact elimThreeQubitGate_toQte e false (.ccx a b t) a b t
+  | andCompute a b t => exact elimThreeQubitGate_toQte e false (.andCompute a b t) a b t
+  | andUncompute a b t => exact elimThreeQubitGate_toQte e true (.andUncompute a b t) a b t
+  | hadamardBarrier w => rfl
+
+private theorem tableauElim_toQte (e : StabEnv) (prog : List TabOp) :
+    (CryptProofs.QuantumTableauElimAndSevenPillar.tableauElim (toQteEnv e) (prog.map toQteOp)).map ofQteOp =
+      tableauElim e prog := by
+  induction prog generalizing e with
+  | nil => rfl
+  | cons op rest ih =>
+    simp only [List.map_cons, CryptProofs.QuantumTableauElimAndSevenPillar.tableauElim,
+      tableauElim, List.map_append]
+    have hStep := tableauElimStep_toQte e op
+    have h1 : (CryptProofs.QuantumTableauElimAndSevenPillar.tableauElimStep (toQteEnv e) (toQteOp op)).1.map ofQteOp =
+        (tableauElimStep e op).1 := congrArg Prod.fst hStep
+    have h2 : (CryptProofs.QuantumTableauElimAndSevenPillar.tableauElimStep (toQteEnv e) (toQteOp op)).2 =
+        toQteEnv (tableauElimStep e op).2 := congrArg Prod.snd hStep
+    rw [h1, h2, ih]
+
+private theorem binom_eq_qte : ∀ n k : Nat,
+    binom n k = CryptProofs.QuantumTableauElimAndSevenPillar.binom n k
+  | _, 0 => by simp [binom, CryptProofs.QuantumTableauElimAndSevenPillar.binom]
+  | 0, _ + 1 => by simp [binom, CryptProofs.QuantumTableauElimAndSevenPillar.binom]
+  | n + 1, k + 1 => by
+    simp only [binom, CryptProofs.QuantumTableauElimAndSevenPillar.binom]
+    rw [binom_eq_qte n k, binom_eq_qte n (k + 1)]
+
+private theorem hthResidualProg_toQte : ∀ k : Nat,
+    (hthResidualProg k).map toQteOp =
+      CryptProofs.QuantumTableauElimAndSevenPillar.hthResidualProg k
+  | 0 => rfl
+  | k + 1 => by
+    simp [hthResidualProg, CryptProofs.QuantumTableauElimAndSevenPillar.hthResidualProg,
+      toQteOp, hthResidualProg_toQte k]
+
+theorem quantum_tableau_toffoli_elim_and_seven_pillar_escape :
+    (∀ (env : StabEnv) (prog : List TabOp),
+      (∀ st : Nat → Bool, EnvSound env st →
+        evalProg (tableauElim env prog) st = evalProg prog st) ∧
+      dynTCount (tableauElim env prog) ≤ dynTCount prog) ∧
+    (∀ {α : Type} (a b : Bool) (slice : α × α),
+      slice.1 = slice.2 → applyCtrlXSlice (a && b) slice = slice) ∧
+    (dynTCount bellDickeCascadeProg = 12 ∧
+      dynTCount (tableauElim bellDickeCascadeEnv bellDickeCascadeProg) = 0) ∧
+    (binom 10 5 = 252 ∧ binom 24 12 = 2704156 ∧
+      ∀ k : Nat, 5 ≤ k → 1 + 2 * k + k * (2 * k - 1) < binom (2 * k) k) ∧
+    (∃ y₁ y₂ : Fin 8 → Bool,
+      hamming8Wt y₁ = 1 ∧ hamming8Wt y₂ = 1 ∧ hamming8Syn0 y₁ ≠ hamming8Syn0 y₂) ∧
+    (∀ π : Fin 4 → Nat, (∀ u v : Fin 4, π u = π v → u = v) →
+      ∃ i : Fin 3, 2 ≤ natAbsDiff (π ⟨0, Nat.zero_lt_succ 3⟩) (π i.succ)) ∧
+    (∀ k : Nat,
+      tableauElim emptyStabEnv (hthResidualProg k) = hthResidualProg k ∧
+      dynTCount (tableauElim emptyStabEnv (hthResidualProg k)) = 8 * k) := by
+  refine ⟨?_, ?_, by decide, ?_, ?_, ?_, ?_⟩
+  · intro env prog
+    have hMain :=
+      CryptProofs.QuantumTableauElimAndSevenPillar.tableauElim_exact_semantics_and_tCount_monotone
+        (toQteEnv env) (prog.map toQteOp)
+    refine ⟨?_, ?_⟩
+    · intro st hSound
+      rw [← tableauElim_toQte env prog, evalProg_ofQte, hMain.1 st hSound, evalProg_toQte]
+    · rw [← tableauElim_toQte env prog, dynTCount_ofQte, ← dynTCount_toQte prog]
+      exact hMain.2
+  · intro α a b slice h
+    exact CryptProofs.QuantumTableauElimAndSevenPillar.ccx_plusX_target_statevector_invariant a b slice h
+  · refine ⟨by decide, by decide, ?_⟩
+    intro k hk
+    rw [binom_eq_qte]
+    exact CryptProofs.QuantumTableauElimAndSevenPillar.pillar6_excitation_half_filling_escape.2.2 k hk
+  · refine ⟨fun i => decide (i.val = 0), fun i => decide (i.val = 3), ?_⟩
+    decide
+  · exact CryptProofs.QuantumTableauElimAndSevenPillar.pillar3_heavy_hex_degree3_breaks_1d_matchgate_locality
+  · intro k
+    have hH := CryptProofs.QuantumTableauElimAndSevenPillar.pillar1_5_hth_residual_noncollapse k
+    have hEmpty : toQteEnv emptyStabEnv = CryptProofs.QuantumTableauElimAndSevenPillar.emptyStabEnv := rfl
+    have h1 : tableauElim emptyStabEnv (hthResidualProg k) = hthResidualProg k := by
+      rw [← tableauElim_toQte emptyStabEnv (hthResidualProg k), hEmpty, hthResidualProg_toQte k, hH.1,
+        ← hthResidualProg_toQte k]
+      induction hthResidualProg k with
+      | nil => rfl
+      | cons op rest ih => simp [ofQteOp_toQteOp, ih]
+    refine ⟨h1, ?_⟩
+    rw [h1, ← dynTCount_toQte (hthResidualProg k), hthResidualProg_toQte k, ← hH.1]
+    exact hH.2
 
 end CryptProofsChallenge
